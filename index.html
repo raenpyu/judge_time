@@ -51,7 +51,7 @@ const PENALTIES = ["다음 간식 사기", "상대 칭찬 세 가지 말하기",
 let S, step, run = 0, abort;
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
-const reset = () => { S = {mode:"", cat:"", judge:"", code:"", p:"", d:"", story:"", a:"", b:"", ratio:5, reason:"", pen:"", v:null}; go(1); };
+const reset = () => { S = {mode:"", cat:"", judge:"팩폭 판사", code:"", p:"", d:"", story:"", a:"", b:"", ratio:5, reason:"", pen:"", v:null}; go(1); };
 function go(n){ run++; abort?.abort(); step = n; render(); scrollTo(0,0); }
 const field = (k, label, ph, area, max) => `<label>${label}${area
   ? `<textarea data-k="${k}" maxlength="${max}" placeholder="${esc(ph)}">${esc(S[k])}</textarea>`
@@ -62,11 +62,10 @@ const claims = () => `<div class="note"><b>원고 ${esc(S.p)}</b><br>${esc(S.a)}
 const E = `<p id="err" role="alert"></p>`;
 
 function render(){
-  $("#top").innerHTML = step > 1 ? `<header>${btn("back","이전")}<span>${step} / 7 단계</span></header><progress max="7" value="${step}"></progress>` : "";
+  $("#top").innerHTML = step > 1 ? `<header>${btn("back","이전")}<span>${step>3?step-1:step} / 6 단계</span></header><progress max="6" value="${step>3?step-1:step}"></progress>` : "";
   let h = "";
   if(step===1) h = `<h1>⚖️<br>몇 대 몇?</h1><p style="text-align:center">사소한 다툼, 여기서 판결합니다</p>${btn("mode","AI 판사에게 맡기기(무료)",1,"ai")}${btn("mode","내가 판사 하기(무료)",0,"me")}`;
   if(step===2) h = `<h2>무슨 사건인가요?</h2>${Object.keys(CATS).map(c=>btn("cat",c,0,c)).join("")}`;
-  if(step===3) h = `<h2>판사를 고르세요</h2>${Object.keys(JUDGES).map(j=>btn("judge",j,0,j)).join("")}`;
   if(step===4) h = `<h2>사건을 접수합니다</h2>${field("p","원고 별명 (억울한 사람)","예: 민트초코",0,10)}${field("d","피고 별명 (지목된 사람)","예: 감자",0,10)}${field("story","상황 설명 (300자 이내)","예: "+CATS[S.cat],1,300)}${S.mode==="ai"?'<small>실명이나 민감한 이야기는 적지 마세요. 입력 내용은 Google AI로 전송되며, 서비스 개선에 쓰이거나 사람이 검토할 수 있어요.</small>':""}${E}${btn("case","접수하기",1)}`;
   if(step===5) h = `<h2>원고 ${esc(S.p)}님의 주장</h2><div class="note">${esc(S.story)}</div>${field("a","무엇이 억울한가요?","하고 싶은 말을 적어주세요",1,300)}${E}${btn("plaintiff","피고에게 휴대폰 넘기기",1)}`;
   if(step===6) h = `<h2>피고 ${esc(S.d)}님의 반론</h2><div class="note">${esc(S.story)}</div><div class="note"><b>원고의 주장</b><br>${esc(S.a)}</div>${field("b","반론","나도 할 말이 있다",1,300)}${E}${btn("defend", S.mode==="ai"?"판결 받기":"판사에게 휴대폰 넘기기",1)}`;
@@ -156,11 +155,10 @@ document.addEventListener("input", e => {
 document.addEventListener("click", e => {
   const el = e.target.closest("button[data-act]"); if(!el) return;
   const a = el.dataset.act, v = el.dataset.v;
-  if(a==="back"){ const n = step===7 ? 6 : step===4 && S.mode==="me" ? 2 : step-1; S.v = null; go(n); }
+  if(a==="back"){ const n = step===7 ? 6 : step===4 ? 2 : step-1; S.v = null; go(n); }
   if(a==="new") reset();
   if(a==="mode"){ S.mode=v; go(2); }
-  if(a==="cat"){ S.cat=v; go(S.mode==="ai"?3:4); }
-  if(a==="judge"){ S.judge=v; go(4); }
+  if(a==="cat"){ S.cat=v; go(4); }
   if(a==="case" && need(["p","d","story"],"별명 두 개와 상황 설명을 모두 채워주세요.")) go(5);
   if(a==="plaintiff" && need(["a"],"원고의 주장을 적어주세요.")) go(6);
   if(a==="defend" && need(["b"],"피고의 반론을 적어주세요.")){ go(7); if(S.mode==="ai") judge(); }
