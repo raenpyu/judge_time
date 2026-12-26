@@ -64,7 +64,7 @@ const E = `<p id="err" role="alert"></p>`;
 function render(){
   $("#top").innerHTML = step > 1 ? `<header>${btn("back","이전")}<span>${step>3?step-1:step} / 6 단계</span></header><progress max="6" value="${step>3?step-1:step}"></progress>` : "";
   let h = "";
-  if(step===1) h = `<h1>⚖️<br>몇 대 몇?</h1><p style="text-align:center">사소한 다툼, 여기서 판결합니다</p>${btn("mode","AI 판사에게 맡기기(무료)",1,"ai")}${btn("mode","내가 판사 하기(무료)",0,"me")}`;
+  if(step===1) h = `<h1>⚖️<br>몇 대 몇?</h1><p style="text-align:center">사소한 다툼, 여기서 판결합니다</p>${btn("mode","AI 판사에게 맡기기",1,"ai")}${btn("mode","내가 판사 하기",0,"me")}`;
   if(step===2) h = `<h2>무슨 사건인가요?</h2>${Object.keys(CATS).map(c=>btn("cat",c,0,c)).join("")}`;
   if(step===4) h = `<h2>사건을 접수합니다</h2>${field("p","원고 별명 (억울한 사람)","예: 민트초코",0,10)}${field("d","피고 별명 (지목된 사람)","예: 감자",0,10)}${field("story","상황 설명 (300자 이내)","예: "+CATS[S.cat],1,300)}${S.mode==="ai"?'<small>실명이나 민감한 이야기는 적지 마세요. 입력 내용은 Google AI로 전송되며, 서비스 개선에 쓰이거나 사람이 검토할 수 있어요.</small>':""}${E}${btn("case","접수하기",1)}`;
   if(step===5) h = `<h2>원고 ${esc(S.p)}님의 주장</h2><div class="note">${esc(S.story)}</div>${field("a","무엇이 억울한가요?","하고 싶은 말을 적어주세요",1,300)}${E}${btn("plaintiff","피고에게 휴대폰 넘기기",1)}`;
